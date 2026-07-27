@@ -32,6 +32,36 @@ public class ProducerRepository {
         }
     }
 
+    private static void saveTransaction(List<Producer> producer) throws SQLException {
+        try (Connection connection = ConnectionFactory.getConnection()) {
+            connection.setAutoCommit(false);
+            PreparedStatementSaveTransaction(connection, producer);
+            connection.commit();
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    private static void PreparedStatementSaveTransaction(Connection connection, List<Producer> producer) throws SQLException {
+        String sql = "INSERT INTO anime_store.producer" + "(name)" + "VALUES(?);";
+        boolean shouldRollback = false;
+
+        for (Producer producer1 : producer) {
+            try (PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
+                log.info("Saving object {}", producer1.getNome());
+                preparedStatement.setString(1, producer1.getNome());
+                preparedStatement.execute();
+            } catch (SQLException sqlException) {
+                sqlException.printStackTrace();
+                shouldRollback = true; //rollback é justamente pra voltar tdo e reniciar a transaçao (caso algo n for concluido)
+            }
+        }
+
+        if (shouldRollback) {
+            log.warn("Rolling back transaction");
+            connection.rollback();
+        }
+    }
 
     public static void update(Producer producer) {
         String sql = "UPDATE anime_store.producer SET name='%s' WHERE id=%d".formatted(producer.getNome(), producer.getId());
