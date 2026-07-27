@@ -21,6 +21,14 @@ public class ConnectionFactoryTest {
 //        log.info("producers: " + tokyoGhoul);
 
 
-        ProducerService.showProducerMetaData();
+//        ProducerService.showProducerMetaData();
+//        ProducerService.showDriver();
+//        ProducerService.showTypeScrollWorking();
+//        final List<Producer> naruto = ProducerService.findByNameAndUpdateToUpperCase("Naruto");
+//        System.out.println(naruto);
+//        final List<Producer> alucard1 = ProducerService.findByNamePreparedStatement("ALUCARD");
+//        log.info(alucard1);
+
+        ProducerService.updateByPreparedStatement(alucard);
     }
 }

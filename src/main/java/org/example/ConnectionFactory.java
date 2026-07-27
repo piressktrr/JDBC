@@ -1,5 +1,6 @@
 package org.example;
 
+import javax.sql.rowset.JdbcRowSet;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
@@ -12,5 +13,9 @@ public class ConnectionFactory {
         return DriverManager.getConnection(url, user, password);
 
 
+    }
+
+    public static JdbcRowSet getJdbcRowSet() throws SQLException {
+        
     }
 }

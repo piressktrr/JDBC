@@ -31,8 +31,28 @@ public class ProducerService {
         return ProducerRepository.findByName(nome);
     }
 
-    public static void showProducerMetaData(){
+    public static void showProducerMetaData() {
         ProducerRepository.showProducerMetaData();
+    }
+
+    public static void showDriver() {
+        ProducerRepository.showDriverMetaData();
+    }
+
+    public static void showTypeScrollWorking() {
+        ProducerRepository.showTypeScrollWorking();
+    }
+
+    public static List<Producer> findByNameAndUpdateToUpperCase(String nome) {
+        return ProducerRepository.findByNameAndUpdateToUpperCase(nome);
+    }
+
+    public static List<Producer> findByNamePreparedStatement(String nome) {
+        return ProducerRepository.findByNamePreparedStatement(nome);
+    }
+
+    public static void updateByPreparedStatement(Producer producer) {
+        ProducerRepository.updatePreparedStatement(producer);
     }
 
     public static void requireId(Integer id) {
