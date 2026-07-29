@@ -59,10 +59,11 @@ public class AnimeRepository {
     }
 
     private static PreparedStatement createUpdate(Connection connection, Anime anime) throws SQLException {
-        String sql = "UPDATE anime_store.anime SET name = ? WHERE (id = ?)";
+        String sql = "UPDATE anime_store.anime SET name = ?, episodes = ? WHERE (id = ?)";
         PreparedStatement preparedStatement = connection.prepareStatement(sql);
         preparedStatement.setString(1, anime.getNome());
-        preparedStatement.setInt(2, anime.getId());
+        preparedStatement.setInt(2, anime.getEpisodes());
+        preparedStatement.setInt(3, anime.getId());
         return preparedStatement;
     }
 
@@ -75,15 +76,17 @@ public class AnimeRepository {
              ResultSet rs = stmt.executeQuery()) {
 
             while (rs.next()) {
+                Produtor p = Produtor.builder()
+                        .nome(rs.getString("producer_name"))
+                        .id(rs.getInt("producer_id"))
+                        .build();
+
                 Anime anime = Anime
                         .builder()
                         .id(rs.getInt("id"))
                         .nome(rs.getString("name"))
                         .episodes(rs.getInt("episodes"))
-                        .produtor(Produtor.builder()
-                                .nome(rs.getString("produtor_name"))
-                                .id(rs.getInt("produtor_id"))
-                                .build())
+                        .produtor(p)
                         .build();
 
                 animes.add(anime);
@@ -108,7 +111,7 @@ public class AnimeRepository {
 
     public static Optional<Anime> findById(Integer id) {
         log.info("Encontrando Animes pelo id {} ", id);
-        List<Anime> animes = new ArrayList<>();
+
 
         try (Connection connection = ConnectionFactory.getConnection();
              PreparedStatement stmt = createFindById(connection, id);
@@ -139,7 +142,7 @@ public class AnimeRepository {
 
     private static PreparedStatement createFindById(Connection connection, Integer id) throws SQLException {
         String sql = "SELECT a.id, a.name, a.episodes, a.producer_id, p.name as 'producer_name' FROM anime_store.anime a " +
-                "inner join anime_store.producer p on a.producer_id  = p.id  where a.name = ?";
+                "inner join anime_store.producer p on a.producer_id  = p.id  where a.id = ?";
         PreparedStatement preparedStatement = connection.prepareStatement(sql);
         preparedStatement.setInt(1, id);
         return preparedStatement;

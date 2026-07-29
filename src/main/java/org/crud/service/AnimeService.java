@@ -1,9 +1,8 @@
 package org.crud.service;
 
 import org.crud.domain.Anime;
+import org.crud.domain.Produtor;
 import org.crud.repository.AnimeRepository;
-import org.crud.repository.ProdutorRepository;
-
 import java.util.List;
 import java.util.Optional;
 import java.util.Scanner;
@@ -27,9 +26,10 @@ public class AnimeService {
         List<Anime> Animees = AnimeRepository.findByName(nome);
         Animees
                 .stream()
-                .map(Anime -> "NOME: " + Anime.getNome() + " - EPISODES: " + Anime.getEpisodes() +
-                        " - PRODUTOR:" + Anime.getProdutor().getNome() )
+                .map(Anime -> "ID: "+ Anime.getId() +"- NOME: " + Anime.getNome() + " - EPISODES: " + Anime.getEpisodes() +
+                        " - PRODUTOR:" + Anime.getProdutor().getNome())
                 .forEachOrdered(System.out::println);
+
 
     }
 
@@ -38,9 +38,13 @@ public class AnimeService {
         String nome = sc.nextLine();
         System.out.println("Digite a quantidade de episódios!");
         int ep = Integer.parseInt(sc.nextLine());
-        System.out.println("Digite o produtor!");
-        String produtor = sc.nextLine();
-        AnimeRepository.save(Anime.builder().nome(nome).episodes(ep).build());
+        System.out.println("Digite o id do produtor!");
+        int produtorID = Integer.parseInt(sc.nextLine());
+        AnimeRepository.save(Anime.builder()
+                .nome(nome)
+                .episodes(ep)
+                .produtor(Produtor.builder().id(produtorID).build())
+                .build());
     }
 
     private static void delete() {
@@ -54,18 +58,23 @@ public class AnimeService {
         }
     }
     private static void update() {
-        System.out.println("Digite o id que você quer atualizar! (tem que ser maior igual a 1!)");
         Optional<Anime> AnimeOpt = AnimeRepository.findById(Integer.parseInt(sc.nextLine()));
         if (AnimeOpt.isEmpty()) {
             System.out.println("Anime não encontrado");
             return;
         }
+
         Anime AnimeDB = AnimeOpt.get();
-        System.out.println("Anime encontrado - " + AnimeDB);
-        System.out.println("Digite o NOVO nome do ANIME que você ira por! (ou enter para manter)");
+        System.out.println("Digite o NOVO NOME do ANIME que você ira por! (ou enter para manter)");
         String nome = sc.nextLine();
         nome = nome.isEmpty() ? AnimeDB.getNome() : nome;
-        AnimeRepository.update(Anime.builder().id(AnimeDB.getId()).nome(nome).build());
+
+
+        System.out.println("Anime encontrado - " + AnimeDB);
+        System.out.println("Digite o NOVO numero de EPISODIO do ANIME que você ira por! (ou enter para manter)");
+        Integer ep = Integer.parseInt(sc.nextLine());
+
+        AnimeRepository.update(Anime.builder().id(AnimeDB.getId()).nome(nome).episodes(ep).build());
 
     }
 
